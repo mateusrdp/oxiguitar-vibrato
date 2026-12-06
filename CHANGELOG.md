@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-06
+
 ### Added
 
 - **The vibrato plugin** (mateusrdp/oxiguitar#379): every vibrato with its own depth (cents above the note) and speed (pushes a second), and a randomness that makes each push a little deeper and a little sooner or later, as a hand does. The palette's **Vibrato** and **Wide Vibrato** open a window with the kind, Depth, Speed, Randomness and a drawing of one second of it, for the caret's note or every selected note, in one Undo step. **Plugins → Vibrato…** sets the randomness every vibrato without its own plays (10 % to start with).

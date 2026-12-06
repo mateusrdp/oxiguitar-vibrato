@@ -2,7 +2,7 @@
   "interface": "3.2",
   "id": "oxiguitar.vibrato",
   "name": "Vibrato",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Vibrato with its own depth and speed on every note, and a randomness that keeps it human: the palette's vibrato tools with their window, played as each note's pitch curve.",
   "authors": [
     "Mateus Rocha de Paula",
