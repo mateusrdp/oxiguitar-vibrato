@@ -1,11 +1,15 @@
 # Features and their tests
 
-Every feature of this repository and the tests that check it.
-`python3 scripts/test-all.py` runs them and checks that every row names a
-test that exists. A new feature or plugin comes with its tests and a row
-here, in the same pull request. How the Tests column is written, and what
-goes into `tests/suite.json`, is on the Testing page of OxiGuitar's manual
-(docs/manual/src/testing.md in the OxiGuitar repository).
+Everything the vibrato plugin does, and the tests that check it. The test names are the ones `cargo test` prints. `scripts/test-all.py` fails when a feature here names no test, or names a test that doesn't exist, so a new feature gets its row and its tests in the same pull request (the [Testing](testing.md) page says how to run them).
 
-| Feature | Tests |
-| --- | --- |
+| Feature | What it does | Tests |
+| --- | --- | --- |
+| Vibrato marks on notes | The tools put a vibrato on the caret's note or on every note of the selected beats, in one Undo step; the mark and its shape read back; whatever else the note keeps stays. | `editor::tests::a_selection_names_the_caret_s_note_or_every_selected_note`, `editor::tests::a_mark_and_its_shape_are_written_on_the_note_and_read_back`, `tests::the_tools_and_the_views_are_the_manifest_s` |
+| The Vibrato window | Opens on the kind asked for, or on the note's own vibrato left alone until changed; depth, speed and randomness follow the sliders; a kind picked gives its own depth and speed; Default follows the plugin's randomness again; Off takes the vibrato away; Cancel changes nothing. | `editor::tests::the_window_opens_on_the_kind_asked_for_and_follows_its_controls`, `editor::tests::a_note_s_own_vibrato_is_left_alone_until_changed` |
+| A note's vibrato | Slight is 40 cents five and a half times a second, wide a semitone every 200 ms; a kept shape reads back in range. | `shape::tests::a_kind_s_own_vibrato_is_slight_or_a_semitone_every_200_ms`, `shape::tests::a_kept_shape_is_read_back_in_range` |
+| The pitch curve | The fretting hand pushes above the note and the whammy bar goes both ways, at full depth after 0.1 s; randomness wanders within its bounds and the same note repeats; the vibrato goes on top of a bend. | `wave::tests::the_hand_pushes_above_the_note_and_the_bar_goes_both_ways`, `wave::tests::randomness_wanders_within_its_bounds_and_the_same_seed_repeats`, `wave::tests::the_vibrato_goes_on_top_of_a_bend_and_nothing_makes_nothing` |
+| Played as the score says | A note plays its own vibrato, its kind's, or the whammy bar's, and loses the flags the instrument would wobble for; data without its mark plays nothing; randomness is the note's or the plugin's. | `perform::tests::a_mark_plays_its_data_its_kind_or_the_bar_s_and_loses_its_flags`, `perform::tests::randomness_is_the_note_s_or_the_setting_and_a_bend_stays_under_it` |
+| The plugin's randomness | Plugins > Vibrato… sets it for every vibrato without its own; missing or unreadable settings are 10 %; Default sets it back and Cancel forgets it. | `settings::tests::missing_or_unreadable_is_ten_percent_and_values_stay_in_range`, `settings::tests::the_window_slides_sets_back_and_cancel_forgets` |
+| Automation | Vibrato and Wide Vibrato run with options put the vibrato, with a depth, speed and randomness, on the notes named (track, bars, beats, voice, strings, or the selection) without a window; the hidden `remove` takes vibratos off; Vibrato… sets the randomness; mistakes come back as sentences. | `automation::tests::vibrato_goes_where_asked_with_its_shape_and_comes_off`, `automation::tests::the_randomness_is_set_as_its_window_keeps_it` |
+| The windows in Slint | `ui/vibrato.slint` compiles as OxiGuitar compiles it, with every property and callback the two windows use. | `tests::the_slint_file_has_what_the_windows_set_and_hear` |
+| A working plugin file | The manifest matches the plugin; the `.oxp` file keeps the plugin contract, with this repository's SDK version and with the newest release of OxiGuitar. | `tests::the_manifest_is_valid_for_the_plugin`, `oxiguitar_plugin_checks::the_manifest_matches_the_plugin`, `contract::the_plugin_file_keeps_the_contract`, `stage:contract (latest core)` |
