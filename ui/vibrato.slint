@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
+
+// The vibrato plugin's windows: the Vibrato window the palette's tools
+// open, where a note's vibrato gets its depth, speed and randomness, with a
+// drawing of one second of it; and Plugins > Vibrato…, the randomness every
+// vibrato without its own plays. The plugin sets every property
+// (src/editor.rs, src/settings.rs) and hears what the user does.
+
+import { Button, ComboBox, Slider } from "std-widgets.slint";
+import { Palette } from "std-widgets.slint";
+
+// A slider with its name and its value as it reads.
+component Level {
+    in property <string> title;
+    in property <float> value;
+    in property <float> minimum;
+    in property <float> maximum;
+    in property <string> shown;
+    in property <bool> enabled: true;
+    callback slid(float);
+    HorizontalLayout {
+        spacing: 8px;
+        Text {
+            text: root.title;
+            min-width: 84px;
+            vertical-alignment: center;
+            opacity: root.enabled ? 1 : 0.35;
+        }
+        Slider {
+            minimum: root.minimum;
+            maximum: root.maximum;
+            value: root.value;
+            enabled: root.enabled;
+            released(v) => { root.slid(v); }
+        }
+        Text {
+            text: root.shown;
+            min-width: 170px;
+            vertical-alignment: center;
+            opacity: root.enabled ? 0.7 : 0.35;
+        }
+    }
+}
+
+export component VibratoWindow inherits Window {
+    title: "Vibrato";
+    preferred-width: 520px;
+    in property <[string]> kinds;
+    in-out property <int> kind;
+    in property <bool> can-shape;
+    in property <float> depth;
+    in property <float> depth-minimum;
+    in property <float> depth-maximum;
+    in property <string> depth-text;
+    in property <float> speed;
+    in property <float> speed-minimum;
+    in property <float> speed-maximum;
+    in property <string> speed-text;
+    in property <float> randomness;
+    in property <float> randomness-minimum;
+    in property <float> randomness-maximum;
+    in property <string> randomness-text;
+    in property <bool> can-default;
+    in property <float> drawing-width: 404;
+    in property <float> drawing-height: 180;
+    in property <string> grid;
+    in property <string> curve;
+    in property <string> top-text;
+    in property <float> top-y;
+    in property <float> bottom-y;
+    in property <float> left-x;
+    // "3 notes", or empty for one.
+    in property <string> notes;
+    callback kind-chosen(int);
+    callback depth-slid(float);
+    callback speed-slid(float);
+    callback randomness-slid(float);
+    // The note follows the plugin's randomness again.
+    callback default();
+    callback ok();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        ComboBox {
+            model: root.kinds;
+            current-index <=> root.kind;
+            selected => { root.kind-chosen(self.current-index); }
+        }
+        Level {
+            title: "Depth";
+            value: root.depth;
+            minimum: root.depth-minimum;
+            maximum: root.depth-maximum;
+            shown: root.depth-text;
+            enabled: root.can-shape;
+            slid(v) => { root.depth-slid(v); }
+        }
+        Level {
+            title: "Speed";
+            value: root.speed;
+            minimum: root.speed-minimum;
+            maximum: root.speed-maximum;
+            shown: root.speed-text;
+            enabled: root.can-shape;
+            slid(v) => { root.speed-slid(v); }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Level {
+                title: "Randomness";
+                value: root.randomness;
+                minimum: root.randomness-minimum;
+                maximum: root.randomness-maximum;
+                shown: root.randomness-text;
+                enabled: root.can-shape;
+                slid(v) => { root.randomness-slid(v); }
+            }
+            Button {
+                text: "Default";
+                enabled: root.can-default;
+                clicked => { root.default(); }
+            }
+        }
+        // One second of the vibrato: a column every 100 ms, the cents up
+        // the side. It shrinks to the room it has and keeps its proportions.
+        HorizontalLayout {
+            drawing := Rectangle {
+                property <float> k: self.width / (root.drawing-width * 1px);
+                min-width: 200px;
+                preferred-width: root.drawing-width * 1px;
+                max-width: root.drawing-width * 1px;
+                horizontal-stretch: 1;
+                height: self.width * root.drawing-height / root.drawing-width;
+                opacity: root.can-shape ? 1 : 0.35;
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: root.drawing-width;
+                    viewbox-height: root.drawing-height;
+                    commands: root.grid;
+                    stroke: Palette.foreground.transparentize(70%);
+                    stroke-width: 0.5px;
+                }
+                Path {
+                    width: 100%;
+                    height: 100%;
+                    viewbox-width: root.drawing-width;
+                    viewbox-height: root.drawing-height;
+                    commands: root.curve;
+                    stroke: Palette.accent-background;
+                    stroke-width: 2px;
+                }
+                Text {
+                    x: (root.left-x - 4) * drawing.k * 1px - self.width;
+                    y: root.top-y * drawing.k * 1px - self.height / 2;
+                    text: root.top-text;
+                    font-size: 11px;
+                    opacity: 0.7;
+                }
+                Text {
+                    x: (root.left-x - 4) * drawing.k * 1px - self.width;
+                    y: root.bottom-y * drawing.k * 1px - self.height / 2;
+                    text: "0";
+                    font-size: 11px;
+                    opacity: 0.7;
+                }
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Text {
+                text: root.notes;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                opacity: 0.7;
+            }
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}
+
+// Plugins > Vibrato…: the randomness every vibrato without its own plays.
+// Kept with OK, forgotten with Cancel.
+export component SettingsWindow inherits Window {
+    title: "Vibrato";
+    preferred-width: 460px;
+    in property <float> randomness;
+    in property <float> randomness-minimum;
+    in property <float> randomness-maximum;
+    in property <string> randomness-text;
+    in property <bool> can-reset;
+    callback randomness-slid(float);
+    callback default();
+    callback ok();
+    callback cancel();
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        Level {
+            title: "Randomness";
+            value: root.randomness;
+            minimum: root.randomness-minimum;
+            maximum: root.randomness-maximum;
+            shown: root.randomness-text;
+            slid(v) => { root.randomness-slid(v); }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Button {
+                text: "Default";
+                enabled: root.can-reset;
+                clicked => { root.default(); }
+            }
+            Rectangle { horizontal-stretch: 1; }
+            Button {
+                text: "OK";
+                primary: true;
+                clicked => { root.ok(); }
+            }
+            Button {
+                text: "Cancel";
+                clicked => { root.cancel(); }
+            }
+        }
+    }
+}
