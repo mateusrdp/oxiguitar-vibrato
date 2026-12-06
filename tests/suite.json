@@ -1,5 +1,6 @@
 {
   "repository": "mateusrdp/oxiguitar-vibrato",
-  "plugins": [],
-  "stages": []
+  "plugins": [
+    {"name": "vibrato", "package": "oxiguitar-vibrato-plugin", "library": "oxiguitar_vibrato_plugin"}
+  ]
 }
