@@ -23,7 +23,7 @@ oxp = []
 # The SDK, from OxiGuitar's repository at the tag of its release with plugin
 # interface 3.2 (hidden tools and the automation helpers). Nothing of
 # OxiGuitar's is on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.27.1" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 # The randomness: a small, seeded generator, so a note sounds the same every
 # time it is played.
 fastrand = { version = "2", default-features = false }
@@ -31,7 +31,7 @@ fastrand = { version = "2", default-features = false }
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.27.1" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
