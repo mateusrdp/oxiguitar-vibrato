@@ -23,7 +23,7 @@ oxp = []
 # The SDK, from OxiGuitar's repository at the tag of its release with plugin
 # interface 3.2 (hidden tools and the automation helpers). Nothing of
 # OxiGuitar's is on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.2" }
 # The randomness: a small, seeded generator, so a note sounds the same every
 # time it is played.
 fastrand = { version = "2", default-features = false }
