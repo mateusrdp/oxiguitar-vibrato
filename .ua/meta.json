@@ -1,0 +1,37 @@
+{
+  "lastAnalyzedCommit": "b5b059a4a94e25bc2a7cd2d7d7d71db3e7cc9758",
+  "graphCommit": "b5b059a4a94e25bc2a7cd2d7d7d71db3e7cc9758",
+  "analyzedAt": "2026-12-14T18:30:36.027Z",
+  "lastAnalyzedAt": "2026-12-14T18:30:36.027Z",
+  "gitCommitHash": "b5b059a4a94e25bc2a7cd2d7d7d71db3e7cc9758",
+  "graphVersion": "1.0.0",
+  "version": "1.0.0",
+  "analyzedFiles": 39,
+  "stats": {
+    "totalNodes": 94,
+    "totalEdges": 141,
+    "totalLayers": 8,
+    "totalTourStops": 9,
+    "filesScanned": 39,
+    "nodeTypes": {
+      "file": 13,
+      "class": 12,
+      "function": 43,
+      "pipeline": 4,
+      "document": 14,
+      "config": 8
+    },
+    "edgeTypes": {
+      "contains": 55,
+      "depends_on": 4,
+      "references": 18,
+      "configures": 7,
+      "documents": 17,
+      "tested_by": 1,
+      "exports": 25,
+      "imports": 14
+    },
+    "layersCovered": 39,
+    "unassignedFileNodes": 0
+  }
+}

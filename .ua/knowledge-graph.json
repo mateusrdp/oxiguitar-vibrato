@@ -1,0 +1,2547 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "oxiguitar-vibrato",
+    "languages": [
+      "json",
+      "markdown",
+      "python",
+      "rust",
+      "shell",
+      "slint",
+      "toml",
+      "yaml"
+    ],
+    "frameworks": [],
+    "description": "The vibrato plugin for OxiGuitar: a vibrato with its own depth and speed on every note, and a randomness that keeps it from sounding mechanical (mateusrdp/oxiguitar#379). The score keeps the mark itself — slight or wide — and the plugin keeps everything about how the hand plays it: depth in cents, pushes a second, and the note's own randomness, kept on the note as JSON under the plugin's id; a mark with no data plays its kind's own — slight 40 cents at five and a half pushes a second, wide a semitone every 200 ms. The wave (src/wave.rs) draws a vibrato as the note's pitch curve — points of seconds of score and cents above the key, straight lines between them; the fretting hand pushes above the note only, the whammy bar's swing is centred both ways; with randomness each push wanders in depth and timing from a generator seeded by the note's place. The performer (src/perform.rs) adds the wave on top of whatever bend a note already has and clears the vibrato flag bits, so the instrument doesn't add one of its own. The palette's Vibrato and Wide Vibrato tools open the window on the notes the selection names, where the kind, depth, speed and randomness are set beside a drawing of one second of the vibrato; OK writes the mark and its shape as one change Undo takes back in one step. Plugins > Vibrato… keeps the randomness every vibrato without its own plays. The tools also run with options from other plugins and the command line, without a window (mateusrdp/oxiguitar-ai#26). Everything about vibrato but the mark's sign on the page, which is the score's own.",
+    "analyzedAt": "2026-12-14T18:30:36.027Z",
+    "gitCommitHash": "b5b059a4a94e25bc2a7cd2d7d7d71db3e7cc9758"
+  },
+  "nodes": [
+    {
+      "id": "file:src/editor.rs",
+      "name": "editor.rs",
+      "type": "file",
+      "filePath": "src/editor.rs",
+      "summary": "The palette's Vibrato and Wide Vibrato tools and the window they open (VibratoWindow in ui/vibrato.slint): the mark's kind, its depth and speed, its own randomness or the plugin's, and a drawing of one second of it. A tool takes the notes the selection names, opens the window on the first one's vibrato — or on the kind asked for when that note has none — and OK writes the mark and its shape on every one of them, as one change the user can undo.",
+      "tags": [
+        "editor",
+        "tools",
+        "window",
+        "vibrato"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:src/editor.rs:Form",
+      "name": "Form",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "The window's state: which of the three kinds (Off, Slight, Wide) is chosen, the vibrato as the window has it, and whether something was changed so OK applies it. Opened on a note's own vibrato it is left alone until changed; on a note without one it opens on the kind asked for, ready to be applied.",
+      "tags": [
+        "editor",
+        "window-state",
+        "form"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/editor.rs:Shared",
+      "name": "Shared",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "What the tools and the window share: the notes the window is for and the form, behind a mutex. A tool fills it when it opens the window; the window's callbacks move it; finish() takes it away.",
+      "tags": [
+        "editor",
+        "shared-state",
+        "mutex"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:note_at",
+      "name": "note_at",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "The note at a place in the score — track, staff, bar, voice, beat, and the note in the beat — if the score has it and the beat holds notes.",
+      "tags": [
+        "editor",
+        "score",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:places",
+      "name": "places",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "The notes a selection names: the note on the caret's string (every note of the caret's beat on a staff without strings), every note of the selected beats, or every note of the selected bars.",
+      "tags": [
+        "editor",
+        "selection",
+        "score"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:mark_of",
+      "name": "mark_of",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "A note's mark and the shape this plugin kept on it: the score's own vibrato kind, plus the kept JSON when the note has its own. None for a note without the mark, whatever data it may still carry.",
+      "tags": [
+        "editor",
+        "note-data",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:set_mark",
+      "name": "set_mark",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "Gives a note a mark and its shape, or none: the score's own vibrato bit, and this plugin's data under its id — removed when the shape is the kind's own. Whatever else the note keeps stays.",
+      "tags": [
+        "editor",
+        "note-data",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/editor.rs:write_marks",
+      "name": "write_marks",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "Writes a mark (or none) on the notes at the places, as one change named Vibrato that Undo takes back in one step. An error when none of the notes is there any more.",
+      "tags": [
+        "editor",
+        "host",
+        "undo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/editor.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/editor.rs",
+      "summary": "What the window shows of a form for a number of notes: the kind list, the three sliders with their bounds and texts, and the drawing — the grid and the one-second curve as SVG path commands, scaled so the deepest push (depth plus randomness) fits.",
+      "tags": [
+        "editor",
+        "window",
+        "drawing",
+        "svg"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/editor.rs:MarkTool",
+      "name": "MarkTool",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "A palette tool: Vibrato or Wide Vibrato. From the palette it opens the window on the selection's first note, or on the kind it was asked for; run as told with options, it puts the mark on the notes named (crate::automation::mark).",
+      "tags": [
+        "editor",
+        "tool",
+        "palette"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/editor.rs:Editor",
+      "name": "Editor",
+      "type": "class",
+      "filePath": "src/editor.rs",
+      "summary": "The window behind the DIALOG view: its callbacks move the shared form and push the window's properties back. OK writes the mark and its shape on the notes the window is for, as one change; Cancel, or the window closed, forgets it.",
+      "tags": [
+        "editor",
+        "window",
+        "callbacks"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/lib.rs",
+      "name": "lib.rs",
+      "type": "file",
+      "filePath": "src/lib.rs",
+      "summary": "OxiGuitar's vibrato plugin (mateusrdp/oxiguitar#379): a vibrato with its own depth and speed on every note, and a randomness that keeps it from sounding mechanical — everything about vibrato but the mark's sign on the page, which is the score's own. Wires the six modules together as Plugin, Ui and Performer, and exports the plugin.",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "vibrato",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/lib.rs:VibratoPlugin",
+      "name": "VibratoPlugin",
+      "type": "class",
+      "filePath": "src/lib.rs",
+      "summary": "The plugin itself: the two MarkTools (slight and wide), the editor window, the settings tool and the hidden remove tool, sharing one Shared state and one Settings. Implements Plugin (start, tool, performer, ui), Ui (the two windows' callbacks, ok/cancel and closed) and Performer (perform::perform with the kept randomness).",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "wiring"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/perform.rs",
+      "name": "perform.rs",
+      "type": "file",
+      "filePath": "src/perform.rs",
+      "summary": "How the plugin plays vibrato (performs in the manifest): every note with a vibrato gets it as its pitch curve, on top of whatever bend it already has, and loses the vibrato bits of its flags so the instrument doesn't add one of its own. A mark with data plays that; a mark alone its kind's own; the whammy bar's its centred swing; data without its mark plays nothing.",
+      "tags": [
+        "perform",
+        "pitch-curve",
+        "playback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/perform.rs:note_of",
+      "name": "note_of",
+      "type": "function",
+      "filePath": "src/perform.rs",
+      "summary": "The note a played note was played from: on its string, or at its key on an instrument without strings.",
+      "tags": [
+        "perform",
+        "lookup",
+        "played-note"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/perform.rs:perform",
+      "name": "perform",
+      "type": "function",
+      "filePath": "src/perform.rs",
+      "summary": "The track's notes with their vibrato as pitch curves: for every note with a vibrato, draws the wave over the note's length — seeded by the note's place in the playing, so a repeat sounds the same — adds it on top of the note's existing curve and clears the vibrato flag bits.",
+      "tags": [
+        "perform",
+        "pitch-curve",
+        "playback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/wave.rs",
+      "name": "wave.rs",
+      "type": "file",
+      "filePath": "src/wave.rs",
+      "summary": "A note's vibrato as its pitch curve: points of (seconds of the score, cents above the note's key) that instruments take with straight lines between them. The fretting hand pushes above the note only; the whammy bar's goes both ways around it; both reach full depth over the note's first 0.1 s. With randomness each push wanders in depth and timing, from a generator seeded by the note's place.",
+      "tags": [
+        "wave",
+        "pitch-curve",
+        "randomness"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/wave.rs:Wave",
+      "name": "Wave",
+      "type": "class",
+      "filePath": "src/wave.rs",
+      "summary": "A vibrato, ready to be drawn over a note: depth in cents, pushes a second, randomness from 0 to 1, and centred for the whammy bar's both-ways swing. points() draws it from start to end as (seconds, cents) points, sixteen to a push.",
+      "tags": [
+        "wave",
+        "pitch-curve",
+        "vibrato"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/wave.rs:add",
+      "name": "add",
+      "type": "function",
+      "filePath": "src/wave.rs",
+      "summary": "A note's pitch curve — bends, the whammy bar, slides, as the timeline gave it — with a wave on top: a point wherever either has one, the wave's value held to zero outside its span.",
+      "tags": [
+        "wave",
+        "pitch-curve",
+        "merge"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/automation.rs",
+      "name": "automation.rs",
+      "type": "file",
+      "filePath": "src/automation.rs",
+      "summary": "Automation (mateusrdp/oxiguitar-ai#26): what the vibrato's windows do, run with options by other plugins and the command line, without a window. The palette's tools with options put the mark where and with what shape asked; the hidden remove takes vibratos off; Vibrato… sets the plugin's randomness. Nothing runs unless asked; mistakes come back as sentences; each change is one Undo step.",
+      "tags": [
+        "automation",
+        "tools",
+        "options"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/automation.rs:mark",
+      "name": "mark",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Vibrato or Wide Vibrato run as told: the mark, with its depth, speed and randomness (the kind's own, and the plugin's randomness, when not given), on every note the where and strings options name — or the selection's — written as the window's OK writes it.",
+      "tags": [
+        "automation",
+        "tool",
+        "vibrato"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/automation.rs:Remove",
+      "name": "Remove",
+      "type": "class",
+      "filePath": "src/automation.rs",
+      "summary": "The hidden remove tool: takes the vibrato off every note named that has one, as one change; says so when there was none to take off.",
+      "tags": [
+        "automation",
+        "tool",
+        "remove"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/automation.rs:settings",
+      "name": "settings",
+      "type": "function",
+      "filePath": "src/automation.rs",
+      "summary": "Vibrato… run as told: keeps the randomness every vibrato without its own plays, needing the randomness option in percent, and reports what is now kept.",
+      "tags": [
+        "automation",
+        "tool",
+        "settings"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/settings.rs",
+      "name": "settings.rs",
+      "type": "file",
+      "filePath": "src/settings.rs",
+      "summary": "The plugin's setting: the randomness every vibrato without its own plays (mateusrdp/oxiguitar#379's global setting), kept in the plugin's settings as {\"randomness\": 10} in percent — missing or unreadable, 10. Its window (SettingsWindow in ui/vibrato.slint, opened by Plugins > Vibrato…) has one slider: OK keeps it, Cancel forgets it.",
+      "tags": [
+        "settings",
+        "randomness",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/settings.rs:randomness",
+      "name": "randomness",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "A randomness as kept: a whole percent within the 0 to 50 bounds; anything not finite is the default of 10.",
+      "tags": [
+        "settings",
+        "randomness",
+        "clamp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:from_map",
+      "name": "from_map",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "The randomness in the plugin's settings map, the default when the key is missing or unreadable.",
+      "tags": [
+        "settings",
+        "randomness",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:properties",
+      "name": "properties",
+      "type": "function",
+      "filePath": "src/settings.rs",
+      "summary": "What the settings window shows for a randomness: the slider's value, bounds and text, and whether Default would change it.",
+      "tags": [
+        "settings",
+        "window",
+        "properties"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Settings",
+      "name": "Settings",
+      "type": "class",
+      "filePath": "src/settings.rs",
+      "summary": "The randomness every vibrato plays, and the one the open window edits: kept behind a mutex, with a draft while the window is open. keep() writes it to the plugin's settings, keeping keys a later version added; OxiGuitar then replays the song with it.",
+      "tags": [
+        "settings",
+        "randomness",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/settings.rs:SettingsTool",
+      "name": "SettingsTool",
+      "type": "class",
+      "filePath": "src/settings.rs",
+      "summary": "The tool Vibrato…, which opens the settings window from its menu, or run as told sets the randomness (crate::automation::settings). Its callbacks move the draft; OK keeps it, Cancel or the window closed forgets it.",
+      "tags": [
+        "settings",
+        "tool",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/shape.rs",
+      "name": "shape.rs",
+      "type": "file",
+      "filePath": "src/shape.rs",
+      "summary": "What a note's vibrato is. The score has the mark itself (slight or wide); how the hand plays it is this plugin's own, kept on the note as {\"depth\": 100, \"speed\": 5, \"randomness\": 10} — depth in cents, speed in pushes a second, randomness in percent only when the note has its own. A mark with no data plays its kind's own.",
+      "tags": [
+        "shape",
+        "note-data",
+        "persistence"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/shape.rs:Shape",
+      "name": "Shape",
+      "type": "class",
+      "filePath": "src/shape.rs",
+      "summary": "How a note's vibrato is played: depth in cents, pushes a second, and the note's own randomness in percent (None follows the plugin's setting). of() gives a kind's own — slight 40 cents at five and a half a second, wide a semitone every 200 ms; from_text and to_text read and write the kept JSON, clamping out-of-range values into the bounds.",
+      "tags": [
+        "shape",
+        "vibrato",
+        "persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/shape.rs:round",
+      "name": "round",
+      "type": "function",
+      "filePath": "src/shape.rs",
+      "summary": "n to the nearest 1/per, so a value reads as it was set (5.5, not 5.499999).",
+      "tags": [
+        "shape",
+        "rounding",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "name": "ci.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Formatting, lint, tests and the licence check: the Rust jobs (fmt, lint, test, deny) wait on a Cargo.toml being present, and the final ci-success job passes only if every other job passed — branch rules require it before anything merges into develop or main. Made by OxiGuitar's scripts/new-repo.sh with oxiguitar's action pins and Rust.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "lint",
+        "test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "name": "docs.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "The manual (docs/manual/), mdBook, on GitHub Pages: on pull requests that touch it, build it so broken links and missing pages show up before the merge; on pushes to main that touch it, and by hand, build and publish it to https://mateusrdp.github.io/oxiguitar-vibrato/. mdBook warnings and errors fail the build.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "manual",
+        "mdbook"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "name": "publish.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release (#165): oxiguitar-packages' reusable plugin-publish.yml workflow checks the release holds every file and sum, then sends the event. Needs the PACKAGES_TOKEN and WINGET_TOKEN secrets; without them nothing is sent and the run says so.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packages"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "name": "release.yml",
+      "type": "pipeline",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases (#165): oxiguitar-packages' reusable plugin-release.yml workflow runs build-oxp.sh on Linux, Windows and macOS and makes a zip per target, a .deb and an .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and develop/main pushes the files stay under the run as test builds; on a pushed v* tag a draft release holds all of it, and publishing the draft starts publish.yml.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "release",
+        "packaging"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "name": "CHANGELOG.md",
+      "type": "document",
+      "filePath": "CHANGELOG.md",
+      "summary": "Keep-a-Changelog format record of the plugin's releases, headed by the unreleased 0.1.1 line: the mark-based vibrato, the editor window, the .oxg persistence and the palette's remove-hidden notes tool. Each entry names the OxiGuitar issues it answers (mateusrdp/oxiguitar#379, #401, mateusrdp/oxiguitar-ai#26).",
+      "tags": [
+        "documentation",
+        "changelog",
+        "history"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "name": "CLAUDE.md",
+      "type": "document",
+      "filePath": "CLAUDE.md",
+      "summary": "Agent instructions for this repository: the test-all.py runner and --features-only/--corpus invocations, the never-run-the-app and corpus-privacy rules, the signoff and [Unreleased] changelog requirements, and the commit and PR conventions. Points at doc/ for the development process.",
+      "tags": [
+        "documentation",
+        "agents",
+        "conventions"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "name": "CONTRIBUTING.md",
+      "type": "document",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "The contribution contract: work on a branch off develop, run scripts/test-all.py before a PR, the signoff and changelog rules, and the doc/ folder as the authority on what each commit and PR must pass.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "process"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:Cargo.toml",
+      "name": "Cargo.toml",
+      "type": "config",
+      "filePath": "Cargo.toml",
+      "summary": "The crate definition for oxiguitar-vibrato-plugin 0.1.1 (edition 2024, rust-version 1.99, not published to crates.io): the oxiguitar-plugin dependency (git tag v0.29.3) and fastrand, the dev-dependency oxiguitar-plugin-test, the oxp feature, and the lib crate type with rlib/cdylib/staticlib output.",
+      "tags": [
+        "configuration",
+        "cargo",
+        "build"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "README.md",
+      "summary": "The repository's front page: what the plugin does (per-note vibrato depth and speed, a randomness that keeps it human, two palette tools and an editor window), how to install it through OxiGuitar's plugin store, and links to the manual and the issue tracker.",
+      "tags": [
+        "documentation",
+        "readme",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:build-oxp.sh",
+      "name": "build-oxp.sh",
+      "type": "file",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system this runs on: dist/vibrato-VERSION-SYSTEM-ARCH.oxp, named the way OxiGuitar's plugins are. On macOS it builds both processors and joins them into one universal file; on Windows it runs from Git Bash. .github/workflows/release.yml runs it on each system.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:build-oxp.sh:pack",
+      "name": "pack",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "The .oxp file (mateusrdp/oxiguitar#347): an uncompressed tar archive holding manifest.json first, then the built dylib as the plugin's library, then ui/ — what OxiGuitar loads.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:build-oxp.sh:build",
+      "name": "build",
+      "type": "function",
+      "filePath": "build-oxp.sh",
+      "summary": "The release build itself: cargo rustc --locked --release --features oxp --crate-type cdylib, for one target or for the host's.",
+      "tags": [
+        "build",
+        "cargo",
+        "shell"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:clippy.toml",
+      "name": "clippy.toml",
+      "type": "config",
+      "filePath": "clippy.toml",
+      "summary": "Clippy settings shared across the OxiGuitar repositories: the MSRV and the lint thresholds CI enforces with cargo clippy.",
+      "tags": [
+        "configuration",
+        "linting",
+        "clippy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "name": "deny.toml",
+      "type": "config",
+      "filePath": "deny.toml",
+      "summary": "cargo-deny configuration: the licences the dependency tree must respect (GPL-3.0-or-later compatible), the advisory database settings and the bans and skips CI's licence check applies.",
+      "tags": [
+        "configuration",
+        "licensing",
+        "supply-chain"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:manifest.json",
+      "name": "manifest.json",
+      "type": "config",
+      "filePath": "manifest.json",
+      "summary": "The plugin's identity on interface 3.2: id oxiguitar.vibrato, version 0.1.1, performs and performs_every_beat true, the four tools (vibrato, wide, settings, remove-hidden) with their palette entries and option schemas, and the two views (editor, settings) bound to the Slint windows.",
+      "tags": [
+        "configuration",
+        "plugin-interface",
+        "manifest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "name": "rustfmt.toml",
+      "type": "config",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt settings shared across the OxiGuitar repositories, enforced by CI's formatting check.",
+      "tags": [
+        "configuration",
+        "formatting",
+        "rustfmt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "name": "README.md",
+      "type": "document",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's front page: what the plugin does (every vibrato gets its own depth and speed, plus a randomness that keeps it human), what a vibrato is on a guitar (depth in cents, pushes a second, how even), how the whammy bar's differs (both ways around the note), and the division of labour — the score keeps the wavy line, the plugin keeps how it sounds, saved in the .oxg file.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "name": "SUMMARY.md",
+      "type": "document",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "The mdBook table of contents: the front page and the seven chapters — how to use it, architecture and strategy, requirements and assumptions, installing, features and their tests, testing, credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "navigation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "name": "features.md",
+      "type": "document",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "The feature registry: every feature the plugin does with the cargo test names that check it — the marks tools, the Vibrato window, the slight and wide shapes, the pitch curve, playing, the plugin's randomness, the automation tools, the Slint windows and the working plugin file. scripts/test-all.py fails when a feature here names no test or names one that doesn't exist.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "name": "how-it-works.md",
+      "type": "document",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture page: the plugin works through three hooks (palette tools, windows, perform), keeps its data as JSON on the note beside the score's mark, draws the vibrato as sixteen points a push added on top of the note's pitch curve over a 0.1 s rise, seeds the randomness by the note's place so repeats sound the same, gives the whammy bar 30/60 cents both ways, asks for every beat, and lives outside the core so files open and save the same either way.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "name": "use-cases.md",
+      "type": "document",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin: put a vibrato on the caret's note or a selection with one Undo step, shape it in the window's drawing, make it less even with the randomness (per note or the plugin's default), what happens to files from elsewhere and on save, and running the tools with options instead of a window for other plugins and the command line.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "name": "testing.md",
+      "type": "document",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to run everything with python3 scripts/test-all.py: the requirements (Rust, git, Python, Linux build libraries), the three stages it runs (cargo test, the plugin against the newest OxiGuitar release, the Features page check), the target/test-all summary and log, and what to do when something fails.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "name": "install.md",
+      "type": "document",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "Installing the plugin: from a release's per-system files, or by copying vibrato.oxp into the plugins folder (per-system paths given), the macOS quarantine fix, and the signed apt/dnf/Flatpak repositories from oxiguitar-packages.",
+      "tags": [
+        "documentation",
+        "manual",
+        "install"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "name": "requirements.md",
+      "type": "document",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs and assumes: OxiGuitar 0.27.1 or later (plugin interface 3.2), Windows/macOS/Linux, a sound plugin that plays pitch curves; and the assumptions — the hand's vibrato only goes up, the settings live only in the .oxg file, and a vibrato over a tie plays the first note's data.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "name": "credits.md",
+      "type": "document",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "Credits: OxiGuitar's plugin SDK and test host, fastrand for the seeded generator, Rust itself — all MIT OR Apache-2.0; mdBook builds the manual and cargo-deny checks the licences. The vibrato's curve and the window are this project's own code.",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "name": "dependabot.yml",
+      "type": "config",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Weekly version updates for the Rust crates and the workflows' actions, as pull requests into develop. OxiGuitar's own crates (oxiguitar-*) are left alone: they come from a git tag of OxiGuitar's repository, moved by hand with each OxiGuitar release.",
+      "tags": [
+        "configuration",
+        "dependabot",
+        "dependencies"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "document",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The pull request template: what changed (linking the issue or roadmap item), how to try it, and the checklist — tests added or updated, docs, CHANGELOG and ROADMAP updated where relevant, CREDITS for anything ported or newly depended on, no test-corpus files and no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "github",
+        "pull-request"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "name": "book.toml",
+      "type": "config",
+      "filePath": "docs/manual/book.toml",
+      "summary": "The mdBook configuration for the manual: title \"Vibrato plugin manual\", the pages under src/, HTML output linking the repository with edit URLs and search enabled. .github/workflows/docs.yml builds and publishes it.",
+      "tags": [
+        "configuration",
+        "mdbook",
+        "manual"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/contract.rs",
+      "name": "contract.rs",
+      "type": "file",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as an .oxp file (target/oxp/vibrato.oxp) and checks it through OxiGuitar's own plugin host, as the app would load it. cargo test runs it with the rest.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin-host"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:tests/suite.json",
+      "name": "suite.json",
+      "type": "config",
+      "filePath": "tests/suite.json",
+      "summary": "What scripts/test-all.py runs for this repository: the vibrato plugin (package oxiguitar-vibrato-plugin, library oxiguitar_vibrato_plugin).",
+      "tags": [
+        "testing",
+        "suite",
+        "configuration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/support/corpus.rs",
+      "name": "corpus.rs",
+      "type": "file",
+      "filePath": "tests/support/corpus.rs",
+      "summary": "The test corpus support, included with #[path]: finds the corpus (OXIGUITAR_CORPUS, or corpus/files/), walks it recursively, takes the files a test understands and skips the rest, checks every file even after one fails, and writes corpus-NAME.json for the runner's summary when OXIGUITAR_TEST_REPORT_DIR is set. The same file is in every OxiGuitar repository.",
+      "tags": [
+        "corpus",
+        "testing",
+        "support"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:ui/vibrato.slint",
+      "name": "vibrato.slint",
+      "type": "file",
+      "filePath": "ui/vibrato.slint",
+      "summary": "The plugin's Slint UI: VibratoWindow — the window the palette's tools open, with the kind's combo box, three Level sliders (depth, speed, randomness), the drawing of one second of the vibrato, and OK and Cancel; and SettingsWindow — Plugins > Vibrato…, with the randomness slider, Default, OK and Cancel. The plugin sets every property (src/editor.rs, src/settings.rs) and hears every callback; a test checks the file compiles as OxiGuitar compiles it.",
+      "tags": [
+        "ui",
+        "slint",
+        "window"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:downloaded",
+      "name": "downloaded",
+      "type": "function",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Bytes in apt's download folders, partial files included — what watched_apt measures to tell whether apt is still downloading or has stalled.",
+      "tags": [
+        "shell",
+        "apt",
+        "helper"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Form",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Shared",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:note_at",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:places",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_of",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:set_mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:write_marks",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:MarkTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Editor",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:VibratoPlugin",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:note_of",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:perform",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wave.rs",
+      "target": "class:src/wave.rs:Wave",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wave.rs",
+      "target": "function:src/wave.rs:add",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Remove",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:settings",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:randomness",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:properties",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Settings",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:SettingsTool",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "class:src/shape.rs:Shape",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "function:src/shape.rs:round",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:build",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "config:manifest.json",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CHANGELOG.md",
+      "target": "class:src/lib.rs:VibratoPlugin",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "class:src/lib.rs:VibratoPlugin",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/editor.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/perform.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/wave.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/automation.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:src/shape.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/vibrato.slint",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:tests/contract.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/shape.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/perform.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/wave.rs",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:downloaded",
+      "type": "contains",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/vibrato.slint",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "weight": 0.5,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Form",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Shared",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:note_at",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:places",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:mark_of",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:set_mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:write_marks",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "function:src/editor.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:MarkTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "class:src/editor.rs:Editor",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:VibratoPlugin",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:note_of",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "function:src/perform.rs:perform",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wave.rs",
+      "target": "class:src/wave.rs:Wave",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/wave.rs",
+      "target": "function:src/wave.rs:add",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:mark",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "class:src/automation.rs:Remove",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "function:src/automation.rs:settings",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:randomness",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:from_map",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:properties",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Settings",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:SettingsTool",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "class:src/shape.rs:Shape",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/shape.rs",
+      "target": "function:src/shape.rs:round",
+      "type": "exports",
+      "weight": 0.8,
+      "direction": "forward"
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "weight": 0.6,
+      "direction": "forward"
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "weight": 1,
+      "direction": "forward"
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/editor.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/automation.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/editor.rs",
+      "target": "file:src/wave.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/automation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/editor.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/perform.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/wave.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/perform.rs",
+      "target": "file:src/wave.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "file:src/shape.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:vibrato",
+      "name": "Vibrato: Shape, Wave, Playing",
+      "description": "What a vibrato is and how it plays: shape.rs keeps the note's vibrato (the score's mark plus this plugin's depth, speed and randomness), wave.rs draws it as the note's pitch curve with the whammy bar's centred swing, and perform.rs gives every note with a vibrato its curve and clears the vibrato flag bits.",
+      "nodeIds": [
+        "file:src/shape.rs",
+        "file:src/wave.rs",
+        "file:src/perform.rs"
+      ]
+    },
+    {
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "How the plugin presents itself to OxiGuitar: lib.rs is the plugin the host loads (Plugin, Ui and Performer, export_plugin!), manifest.json names it (id oxiguitar.vibrato, performs on every beat, four tools, two views), and ui/vibrato.slint draws its two windows.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json",
+        "file:ui/vibrato.slint"
+      ]
+    },
+    {
+      "id": "layer:windows-and-automation",
+      "name": "Windows and Automation",
+      "description": "The plugin's windows and what they do without one: editor.rs is the palette's Vibrato and Wide Vibrato tools and the window they open, settings.rs the randomness every vibrato without its own plays, and automation.rs the same actions run with options by other plugins and the command line.",
+      "nodeIds": [
+        "file:src/editor.rs",
+        "file:src/settings.rs",
+        "file:src/automation.rs"
+      ]
+    },
+    {
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "The tests and the runner that drives them: the contract through OxiGuitar's own plugin host, the shared corpus support, and scripts/test-all.py with the suite it reads.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:tests/support/corpus.rs",
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "The policies and the packer: Cargo.toml (the crate, its git-tag dependency on oxiguitar-plugin and the oxp feature), clippy.toml, deny.toml, rustfmt.toml, and build-oxp.sh, which packs the .oxp file for the system it runs on.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml"
+      ]
+    },
+    {
+      "id": "layer:ci-pipelines",
+      "name": "CI and Releases",
+      "description": "The workflows and their helpers: CI (fmt, lint, test, deny, ci-success), the manual's build and publish, the test builds and releases, the publish to the package repositories, dependabot's weekly updates, and the apt-install.sh the CI jobs run.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Docs",
+      "description": "The repository's own documents: the README, the changelog, the contributing guide, the pull-request template, and the standing rules for agent sessions.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CLAUDE.md",
+        "document:CONTRIBUTING.md",
+        "document:.github/pull_request_template.md"
+      ]
+    },
+    {
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual (docs/manual/): what the plugin is for, how to use it, how it works, the features and their tests, how to run the tests, the requirements, how to install it, and the credits.",
+      "nodeIds": [
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md",
+        "config:docs/manual/book.toml"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "What the Plugin Is",
+      "description": "oxiguitar-vibrato puts a vibrato with its own depth and speed on every note, and a randomness that keeps it from sounding mechanical (mateusrdp/oxiguitar#379). The score keeps the mark itself; this plugin keeps everything about how the hand plays it. VibratoPlugin (src/lib.rs) is the plugin the host loads: it wires the two palette tools, the editor window, the settings tool and the hidden remove tool around one shared state, implements Plugin, Ui and Performer, and ships as an .oxp named by manifest.json — id oxiguitar.vibrato, performs on every beat, four tools and two views.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "class:src/lib.rs:VibratoPlugin",
+        "config:manifest.json"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "The Mark and the Shape",
+      "description": "A note's vibrato is two things. The score has the mark — slight or wide — the sign on the page, as Guitar Pro and the other formats write it. How the hand plays it is this plugin's own, kept on the note as {\"depth\": 100, \"speed\": 5, \"randomness\": 10} under the plugin's id (src/shape.rs): depth in cents, speed in pushes a second, randomness in percent only when the note has its own. A mark with no data plays its kind's own — slight 40 cents at five and a half pushes a second, wide a semitone every 200 ms.",
+      "nodeIds": [
+        "file:src/shape.rs",
+        "class:src/shape.rs:Shape"
+      ]
+    },
+    {
+      "order": 3,
+      "title": "The Wave",
+      "description": "The vibrato as instruments take it: points of (seconds of the score, cents above the note's key) with straight lines between them (src/wave.rs, Wave::points, sixteen points to a push). The fretting hand pushes the string and lets it back, so its vibrato only rises above the note; the whammy bar's goes both ways around it. Both reach full depth over the note's first 0.1 s. With randomness r each push is up to r deeper and up to r/2 longer or shorter, from a generator seeded by the note's place, so a note sounds the same each time it is played.",
+      "nodeIds": [
+        "file:src/wave.rs",
+        "class:src/wave.rs:Wave"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Playing It",
+      "description": "The performer (src/perform.rs) gives every note with a vibrato its pitch curve: a mark with this plugin's data plays that; a mark alone its kind's own; the whammy bar's vibrato on the beat swings around the note as deep and as fast as the MIDI plugin played it (30 or 60 cents each way); data without its mark plays nothing. The wave is added on top of whatever bend the note already has, and the note loses the vibrato bits of its flags so the instrument doesn't add a vibrato of its own. Randomness is the note's own, or the plugin's setting.",
+      "nodeIds": [
+        "file:src/perform.rs",
+        "function:src/perform.rs:perform"
+      ]
+    },
+    {
+      "order": 5,
+      "title": "The Vibrato Window",
+      "description": "The palette's Vibrato and Wide Vibrato tools open the window on the notes the selection names — the note on the caret's string, every note of the selected beats, or every note of the selected bars (src/editor.rs, places) — on the first note's own vibrato, or on the kind asked for when that note has none. The window (VibratoWindow in ui/vibrato.slint) has the kind's combo box, three sliders and a drawing of one second of the vibrato; OK writes the mark and its shape on every one of them as one change named Vibrato that Undo takes back in one step, and Cancel forgets it.",
+      "nodeIds": [
+        "file:src/editor.rs",
+        "class:src/editor.rs:Editor",
+        "file:ui/vibrato.slint"
+      ]
+    },
+    {
+      "order": 6,
+      "title": "The Randomness Setting",
+      "description": "The randomness every vibrato without its own plays (mateusrdp/oxiguitar#379's global setting), kept in the plugin's settings as {\"randomness\": 10} in percent — missing or unreadable, 10 (src/settings.rs). Plugins > Vibrato… opens SettingsWindow, one slider: OK keeps it, Cancel forgets it. Kept, OxiGuitar plays the song again with it, a performer's settings being part of the sound.",
+      "nodeIds": [
+        "file:src/settings.rs",
+        "class:src/settings.rs:Settings"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Automation",
+      "description": "What the windows do, run with options by other plugins and the command line, without a window (mateusrdp/oxiguitar-ai#26; src/automation.rs). The palette's tools with options put the mark — with its depth, speed and randomness — on the notes the where and strings options name, or the selection's; the hidden remove takes vibratos off; Vibrato… with options keeps the randomness. Nothing runs unless asked, mistakes come back as sentences, and each change is one Undo step.",
+      "nodeIds": [
+        "file:src/automation.rs",
+        "function:src/automation.rs:mark"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "The Contract Through the Host",
+      "description": "The contract test (tests/contract.rs) builds the crate as an .oxp file and checks it through OxiGuitar's own plugin host, as the app would load it. scripts/test-all.py drives the whole suite from tests/suite.json — the Rust tests, the features page, and the plugin check against the newest OxiGuitar release — on every contributor's machine.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "How It Ships",
+      "description": "release.yml runs oxiguitar-packages' reusable release workflow: build-oxp.sh packs the plugin on Linux (x86_64, ARM64), Windows (x86_64, ARM64) and macOS, and the workflow makes a zip per target, a .deb and an .rpm, a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and develop pushes the files stay under the run as test builds; on a pushed v* tag a draft release holds all of it, and publishing the draft starts publish.yml, which tells the package repositories.",
+      "nodeIds": [
+        "pipeline:.github/workflows/release.yml",
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/publish.yml"
+      ]
+    }
+  ]
+}
