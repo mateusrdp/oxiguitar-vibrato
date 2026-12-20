@@ -17,6 +17,8 @@ Each push of a vibrato can wander a little: up to the **Randomness** in depth (1
 
 Every vibrato without a randomness of its own uses the plugin's: **Plugins → Vibrato…** sets it for every song, 10 % unless you change it. Move the Randomness slider in a note's window to give that note its own; **Default** makes it follow the plugin's again.
 
+![The Vibrato window: the Randomness slider, with Default, OK and Cancel](images/vibrato-settings.png)
+
 The wandering is the same every time you play the song, so what you hear is what the file says. Two notes, or the same note played again in a repeat, wander differently.
 
 ## Files from elsewhere

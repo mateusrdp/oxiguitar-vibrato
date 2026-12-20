@@ -11,7 +11,7 @@ In plain words: a guitarist's vibrato pushes the string and lets it back, a litt
 - **Files stay readable**: the slight and wide marks are the score's own, which every format keeps; the plugin's depth, speed and randomness go in the song's `.oxg` file. A file's plain slight and wide vibratos play the plugin's own slight (40 cents, 5.5 a second) and wide (a semitone every 200 ms).
 - Automation: the tools take options (where, strings, depth, speed, randomness) for other plugins and the command line; a hidden Remove Vibrato takes vibratos off.
 
-Needs OxiGuitar 0.27.1 or later (plugin interface 3.2) and a sound plugin that plays pitch curves, such as the MIDI plugin.
+Needs OxiGuitar 0.29 or later (plugin interface 3.3) and a sound plugin that plays pitch curves, such as the MIDI plugin.
 
 ## Building
 
