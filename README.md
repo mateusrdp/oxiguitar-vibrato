@@ -13,6 +13,10 @@ In plain words: a guitarist's vibrato pushes the string and lets it back, a litt
 
 Needs OxiGuitar 1.0 or later and a sound plugin that plays pitch curves, such as the MIDI plugin.
 
+## Install
+
+The [manual's install page](https://mateusrdp.github.io/oxiguitar-vibrato/install.html) says how to install it on each system. On macOS, Homebrew installs it too, from [our tap](https://github.com/mateusrdp/homebrew-oxiguitar): `brew install --cask oxiguitar-vibrato`.
+
 ## Building
 
 ```sh
